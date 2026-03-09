@@ -28,9 +28,28 @@ if currnet_item:
         "description" : " ".join(description_lines)
     })
 
-keyword = input("検索>>")
+documents = []
 for item in items:
-    if keyword in item["description"] or keyword in item["name"]:
-        print(item["name"])
-        print(item["description"])
-        print()
+    text = item["name"] + " " + item["description"]
+    documents.append(text)
+
+print(documents)
+
+from sentence_transformers import SentenceTransformer
+
+model = SentenceTransformer("all-MiniLM-L6-v2")
+embeddings = model.encode(documents)
+
+keyword = input("検索>>")
+keyword_vector = model.encode(keyword)
+
+from sklearn.metrics.pairwise import cosine_similarity
+
+scores = cosine_similarity([keyword_vector],embeddings)[0]
+
+import numpy as np
+best_index = np.argmax(scores)
+
+print("\n検索結果")
+print(items[best_index]["name"])
+print(items[best_index]["description"])
